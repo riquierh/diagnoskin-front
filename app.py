@@ -1,4 +1,5 @@
 import streamlit as st
+import requests
 
 st.title(
     'diagnoskin',
@@ -23,7 +24,7 @@ st.title(
 
 st.divider()
 
-st.file_uploader(
+image_input = st.file_uploader(
     "Upload a picture of your face",
     type=None,
     accept_multiple_files=False,
@@ -37,6 +38,13 @@ st.file_uploader(
     label_visibility="visible",
     width="stretch"
     )
+
+API_URL = 'https://diagnoskin-api-735877955336.europe-west1.run.app/'
+
+prediction_endpoint = f'{API_URL}/predict'
+reponse = requests.post(prediction_endpoint, image_input)
+
+st.write(reponse)
 
 st.text_input(
     'Describe your need',
