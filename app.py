@@ -26,25 +26,32 @@ st.divider()
 
 image_input = st.file_uploader(
     "Upload a picture of your face",
-    type=None,
-    accept_multiple_files=False,
-    key=None,
-    help=None,
-    on_change="rerun",
-    args=None,
-    kwargs=None,
-    max_upload_size=None,
-    disabled=False,
-    label_visibility="visible",
-    width="stretch"
-    )
+    type=["png", "jpg", "jpeg"],
+    accept_multiple_files=False
+)
 
+if image_input is not None:
+    # Prepare the multipart/form-data payload
+    files = {
+        "file": (image_input.name, image_input.getvalue(), image_input.type)
+    }
+    print(image_input.name,image_input.type , type(image_input.getvalue()))
 API_URL = 'https://diagnoskin-api-735877955336.europe-west1.run.app/'
 
-prediction_endpoint = f'{API_URL}/predict'
-reponse = requests.post(prediction_endpoint, image_input)
 
-st.write(reponse)
+if st.button('click me to predict'):
+    prediction_endpoint = f'{API_URL}/predict'
+    try:
+        response = requests.post(prediction_endpoint, files=files)
+        response.raise_for_status()
+        st.success("Upload successful!")
+        st.json(response.json())
+        print(response.json())
+    except requests.exceptions.HTTPError as err:
+        st.error(f"HTTP Error {response.status_code}: {response.text}")
+    except Exception as err:
+        st.error(f"Request failed: {err}")
+
 
 st.text_input(
     'Describe your need',
