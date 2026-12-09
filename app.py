@@ -1,5 +1,6 @@
 import streamlit as st
 import requests
+import base64
 
 st.title(
     'diagnoskin',
@@ -39,6 +40,33 @@ if image_input is not None:
 API_URL = 'https://diagnoskin-api-735877955336.europe-west1.run.app/'
 
 
+
+if st.button('click me to crop'):
+    prediction_endpoint = f'http://127.0.0.1:8000/face_detect'
+    try:
+        response = requests.post(prediction_endpoint, files=files)
+        response.raise_for_status()
+        st.success("Upload successful!")
+        st.write(response.json()["message"])
+        st.write(response.json()["faces_detected"])
+
+        st.write(f'image_with_rect : ')
+        image_with_rect_bytes = base64.b64decode(response.json()["image_with_rect_base64"])
+        # Display in Streamlit
+        st.image(image_with_rect_bytes, use_container_width=True)
+
+        st.write(f'image_crop : ')
+        image_crop_bytes = base64.b64decode(response.json()["output_image_base64"])
+        st.image(image_crop_bytes, use_container_width=True)
+
+
+
+    except requests.exceptions.HTTPError as err:
+        st.error(f"HTTP Error {response.status_code}: {response.text}")
+    except Exception as err:
+        st.error(f"Request failed: {err}")
+
+
 if st.button('click me to predict'):
     prediction_endpoint = f'{API_URL}/predict'
     try:
@@ -75,24 +103,3 @@ st.text_input(
     bind=None,
     persist_state=None
     )
-
-
-"""
-## Once we have these, let's call our API in order to retrieve a prediction
-
-See ? No need to load a `model.joblib` file in this app, we do not even need to know anything about Data Science in order to retrieve a prediction...
-
-🤔 How could we call our API ? Of course... The `requests` package 💡
-
-What are the steps to follow in order to call an API ?
-
-1. Which url will you use? Save it in a variable so you can easily change it later...
-
-2. Let's build a dictionary containing the parameters for our API...
-
-3. Let's call our API using the `requests` package...
-
-4. Let's retrieve the prediction from the **JSON** returned by the API...
-
-## Finally, we can display the prediction to the user
-"""
