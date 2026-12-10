@@ -171,15 +171,18 @@ if st.button('recommend with third method'):
         response = requests.get(recommend_endpoint3,params=param_v3)
         response.raise_for_status()
         if "error" in response.json() :
-            warning_message = "Warnings: " + response.json()["error"]
+            warning_message = "warning: we were not able to extract your concern from your sentence"
             st.write(warning_message)
             print(warning_message)
             param_v3["control"] = 0
             response1 = requests.get(recommend_endpoint3,params=param_v3)
+            st.json(response1.json())
+            print(response1.json())
+        else :
+            st.json(response.json())
+            print(response.json())
 
-        st.json(response1.json())
 
-        print(response1.json())
     except requests.exceptions.HTTPError as err:
         st.error(f"HTTP Error {response.status_code}: {response.text}")
     except Exception as err:
