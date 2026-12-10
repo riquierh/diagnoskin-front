@@ -157,16 +157,29 @@ if st.button('recommend with second method'):
         st.error(f"Request failed: {err}")
 
 if st.button('recommend with third method'):
+    API_URL = "http://127.0.0.1:8000"
+    warning_message = ""
     recommend_endpoint3 = f'{API_URL}/recommend_v3'
-    skin_type = predict_image(files,param_model)["skin_type"]
+    image_predictions = predict_image(files,param_model)
+    skin_type = image_predictions["skin_type"]
+    proba = image_predictions["probability"]
+    control = 1
     if skin_type is None :
         st.write("please do a prediction first to get your skin_type")
-    param_v3 = {"sentence":guest_request,"top":top_n,"skin_type":skin_type,"n_reviews":n_reviews}
+    param_v3 = {"sentence":guest_request,"top":top_n,"skin_type":skin_type,"n_reviews":n_reviews,"control":control}
     try:
         response = requests.get(recommend_endpoint3,params=param_v3)
         response.raise_for_status()
-        st.json(response.json())
-        print(response.json())
+        if "error" in response.json() :
+            warning_message = "Warnings: " + response.json()["error"]
+            st.write(warning_message)
+            print(warning_message)
+            param_v3["control"] = 0
+            response1 = requests.get(recommend_endpoint3,params=param_v3)
+
+        st.json(response1.json())
+
+        print(response1.json())
     except requests.exceptions.HTTPError as err:
         st.error(f"HTTP Error {response.status_code}: {response.text}")
     except Exception as err:
