@@ -264,6 +264,7 @@ if discover_products:
             "top": top_n,
             "skin_type": skin_type,
             "n_reviews": n_reviews,
+            "control" :1
         }
         try:
             with st.spinner("Finding best products..."):
@@ -271,7 +272,12 @@ if discover_products:
                 response.raise_for_status()
                 res_json = response.json()
                 if "error" in res_json:
-                    st.warning(res_json["error"])
+                    warning_message = "warning: we were not able to extract your concern from your sentence"
+                    st.write(warning_message)
+                    param_v3["control"] = 0
+                    response = requests.get(recommend_endpoint3,params=param_v3)
+                    res_json = response.json()
+                    afficher_produits(res_json, "v3")
                 else:
                     afficher_produits(res_json, "v3")
         except requests.exceptions.HTTPError as err:
